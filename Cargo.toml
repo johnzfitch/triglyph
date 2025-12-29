@@ -1,0 +1,18 @@
+[package]
+name = "triglyph"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-RSS trigram index for code search"
+license = "MIT"
+keywords = ["trigram", "search", "index", "mmap", "code-search"]
+categories = ["algorithms", "data-structures", "filesystem"]
+
+[dependencies]
+memmap2 = "0.9"
+
+[dev-dependencies]
+# None required beyond std
+
+[profile.release]
+lto = true
+codegen-units = 1
