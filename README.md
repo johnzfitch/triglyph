@@ -1,10 +1,12 @@
 # triglyph
 
-Zero-RSS trigram index for code search.
+![search](icons/search.png) **Zero-RSS trigram index for code search**
 
 *Named for the [triglyph](https://en.wikipedia.org/wiki/Triglyph): three vertical grooves in a Doric frieze—just like the three tiers in this index.*
 
-## The Problem
+---
+
+## ![lightning](icons/lightning.png) The Problem
 
 A naive trigram index using `HashMap<u32, Vec<u32>>` for posting lists turns a 2.86GB on-disk index into 2.1GB+ RSS:
 
@@ -12,7 +14,9 @@ A naive trigram index using `HashMap<u32, Vec<u32>>` for posting lists turns a 2
 - Vec capacity slack (typically 2x actual usage)
 - Per-allocation overhead (16+ bytes each)
 
-## The Solution
+---
+
+## ![magic-wand](icons/magic-wand.png) The Solution
 
 Memory-map the index and only page in blocks actually accessed during queries.
 
@@ -21,7 +25,9 @@ Before: 2.1GB RSS for posting lists
 After:  ~0 bytes RSS (OS pages in only accessed blocks)
 ```
 
-## Architecture
+---
+
+## ![layers](icons/layers.png) Architecture
 
 Three-tier design, like the three grooves of a triglyph:
 
@@ -54,7 +60,9 @@ Three-tier design, like the three grooves of a triglyph:
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Usage
+---
+
+## ![rocket](icons/rocket.png) Usage
 
 ### Building an Index
 
@@ -68,7 +76,7 @@ let mut postings: HashMap<u32, Vec<u32>> = HashMap::new();
 // Add documents containing "foo"
 postings.insert(trigram_id(b'f', b'o', b'o'), vec![1, 5, 10, 15, 20]);
 
-// Add documents containing "bar"  
+// Add documents containing "bar"
 postings.insert(trigram_id(b'b', b'a', b'r'), vec![5, 10, 25, 30]);
 
 // Build atomically (tmp file + rename)
@@ -103,7 +111,7 @@ let doc_ids = search_trigrams(&reader, presence.as_ref(), &query_trigrams)?;
 // Returns: [5, 10] (intersection of foo ∩ bar)
 ```
 
-### File List (Phase 2)
+### File List
 
 Store file metadata without keeping millions of paths in RAM:
 
@@ -131,7 +139,9 @@ let entry = file_list.get(0)?;
 println!("{} ({} bytes)", entry.path, entry.size);
 ```
 
-## File Formats
+---
+
+## ![folder](icons/folder.png) File Formats
 
 ### index.tri
 
@@ -154,7 +164,7 @@ Data Region (variable)
     ├── max_doc: u32     (for block-skip)
     ├── payload_len: u16
     └── doc_count: u16   (1-128)
-    
+
     Block Payload (payload_len bytes)
     └── delta-varint encoded doc IDs
 ```
@@ -190,7 +200,9 @@ Entries (file_count × 28 bytes)
     └── size: u64
 ```
 
-## Query Algorithm
+---
+
+## ![diagram](icons/diagram.png) Query Algorithm
 
 1. **Tier 0**: If any trigram absent from presence bitset → return empty
 2. **Tier 1**: Look up slots, collect data slices
@@ -208,7 +220,9 @@ while self.block_max < target {
 // Then linear scan within block
 ```
 
-## Performance
+---
+
+## ![star](icons/star.png) Performance
 
 | Operation | Cost |
 |-----------|------|
@@ -223,7 +237,9 @@ Typical query touches:
 - 16 bytes per trigram slot
 - Only blocks containing matching doc IDs
 
-## Safety
+---
+
+## ![protection](icons/protection.png) Safety
 
 Handles corruption gracefully:
 
@@ -236,7 +252,9 @@ Handles corruption gracefully:
 
 Run `reader.validate_deep()` in tests to probe all block headers.
 
-## Building
+---
+
+## ![toolbox](icons/toolbox.png) Building
 
 ```bash
 cargo build --release
@@ -254,7 +272,9 @@ Requires:
 memmap2 = "0.9"
 ```
 
-## Trigram Encoding
+---
+
+## ![key](icons/key.png) Trigram Encoding
 
 Lowercase ASCII a-z only, producing IDs 0..17575:
 
@@ -269,7 +289,9 @@ fn trigram_id(b0: u8, b1: u8, b2: u8) -> u32 {
 
 `extract_trigrams()` normalizes to lowercase and filters non-alphabetic characters.
 
-## Design Decisions
+---
+
+## ![settings](icons/settings.png) Design Decisions
 
 **Why not page-aligned blocks?**
 
@@ -290,7 +312,9 @@ Doc IDs are sorted, so deltas are small. Most encode in 1-2 bytes vs 4 bytes for
 
 Keeps the hot 2.2KB isolated from cold posting data. Could embed in header, but separate sidecar is simpler.
 
-## Etymology
+---
+
+## ![tree](icons/tree.png) Etymology
 
 A [triglyph](https://en.wikipedia.org/wiki/Triglyph) is an architectural element in the Doric order: a block with three vertical grooves (tri- + glyphein "to carve"). The three grooves map to the three tiers of this index:
 
@@ -298,6 +322,12 @@ A [triglyph](https://en.wikipedia.org/wiki/Triglyph) is an architectural element
 2. **Second groove**: Slot directory (small, usually cached)
 3. **Third groove**: Posting blocks (large, paged on demand)
 
-## License
+---
+
+## ![lock](icons/lock.png) License
 
 MIT
+
+---
+
+<sub>Icons from [iconics](https://github.com/johnzfitch/iconics) (3,372+ semantic icons)</sub>
